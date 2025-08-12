@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR코드 생성기</title>
+    <meta name="description" content="매장용 QR코드 생성 시스템">
+    <link rel="stylesheet" href="qr-generator-styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <div id="qr-generator">
+        <header class="generator-header">
+            <h1>📱 QR코드 생성기</h1>
+            <p>매장 테이블별 QR코드를 생성하여 인쇄하세요</p>
+        </header>
+
+        <div class="generator-container">
+            <!-- QR코드 설정 -->
+            <section class="qr-settings">
+                <h2>⚙️ QR코드 설정</h2>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label for="base-url">기본 URL:</label>
+                        <input type="url" id="base-url" value="http://localhost:3000/QRCODE/index.html" placeholder="https://your-domain.com/QRCODE/index.html">
+                    </div>
+                    <div class="form-group">
+                        <label for="table-number">테이블 번호:</label>
+                        <input type="number" id="table-number" value="1" min="1" max="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="qr-size">QR코드 크기:</label>
+                        <select id="qr-size">
+                            <option value="200">200px (소형)</option>
+                            <option value="300" selected>300px (중형)</option>
+                            <option value="400">400px (대형)</option>
+                            <option value="500">500px (초대형)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="qr-color">QR코드 색상:</label>
+                        <input type="color" id="qr-color" value="#4CAF50">
+                    </div>
+                    <button id="generate-qr" class="generate-btn">🔄 QR코드 생성</button>
+                </div>
+            </section>
+
+            <!-- QR코드 미리보기 -->
+            <section class="qr-preview">
+                <h2>👁️ 미리보기</h2>
+                <div class="preview-container">
+                    <div id="qr-output" class="qr-output">
+                        <p>QR코드를 생성해주세요</p>
+                    </div>
+                    <div class="qr-info">
+                        <p><strong>URL:</strong> <span id="qr-url">-</span></p>
+                        <p><strong>테이블:</strong> <span id="qr-table">-</span></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 일괄 생성 -->
+            <section class="batch-generation">
+                <h2>📋 일괄 생성</h2>
+                <div class="batch-form">
+                    <div class="form-group">
+                        <label for="start-table">시작 테이블:</label>
+                        <input type="number" id="start-table" value="1" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="end-table">끝 테이블:</label>
+                        <input type="number" id="end-table" value="10" min="1">
+                    </div>
+                    <button id="generate-batch" class="batch-btn">📄 일괄 생성</button>
+                </div>
+                <div id="batch-output" class="batch-output">
+                    <!-- 일괄 생성된 QR코드들이 표시됩니다 -->
+                </div>
+            </section>
+
+            <!-- 인쇄 설정 -->
+            <section class="print-settings">
+                <h2>🖨️ 인쇄 설정</h2>
+                <div class="print-options">
+                    <div class="form-group">
+                        <label for="print-size">인쇄 크기:</label>
+                        <select id="print-size">
+                            <option value="small">소형 (50x50mm)</option>
+                            <option value="medium" selected>중형 (80x80mm)</option>
+                            <option value="large">대형 (100x100mm)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="print-layout">레이아웃:</label>
+                        <select id="print-layout">
+                            <option value="single">1개씩</option>
+                            <option value="grid" selected>격자형 (2x2)</option>
+                            <option value="list">세로형 (1x4)</option>
+                        </select>
+                    </div>
+                    <button id="print-qr" class="print-btn">🖨️ 인쇄</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="qr-generator.js"></script>
+</body>
+</html>
+

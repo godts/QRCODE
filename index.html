@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>카페 주문 시스템</title>
+    <meta name="description" content="QR코드로 간편 주문">
+    <meta name="theme-color" content="#006241">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link rel="stylesheet" href="styles.css?v=v2">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- 로딩 화면 -->
+        <div id="loading" class="loading-screen">
+            <div class="spinner"></div>
+            <p>주문 시스템을 불러오는 중...</p>
+        </div>
+
+        <!-- 메인 주문 화면 -->
+        <div id="main-order" class="screen hidden">
+
+            <!-- 헤더 -->
+            <header class="header">
+                <div class="header-content">
+                    <h1 class="main-title">Order</h1>
+                    <div class="header-actions">
+                        <button class="header-btn" id="favorites-btn">❤️</button>
+                        <button class="header-btn" id="search-btn">🔍</button>
+                        <button class="header-btn cart-btn" id="cart-btn">
+                            🛒 <span class="cart-badge" id="cart-count">0</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 메인 네비게이션 -->
+            <nav class="main-nav">
+                <button class="nav-tab active" data-tab="all-menu">전체 메뉴</button>
+                <button class="nav-tab" data-tab="favorites">즐겨찾기</button>
+            </nav>
+
+            <!-- 카테고리 필터 -->
+            <div class="category-filters">
+                <button class="category-filter active" data-category="drinks">
+                    음료 <span class="filter-dot"></span>
+                </button>
+                <button class="category-filter" data-category="food">
+                    푸드 <span class="filter-dot"></span>
+                </button>
+                <button class="category-filter" data-category="merchandise">
+                    상품 <span class="filter-dot"></span>
+                </button>
+            </div>
+
+            <!-- 메뉴 컨테이너 -->
+            <div class="menu-container">
+                <!-- 메뉴 섹션들 -->
+                <div class="menu-section" id="favorites-section" style="display: none;">
+                    <h3 class="section-title">즐겨찾기 · 최근 주문</h3>
+                    <div class="menu-items" id="favorites-items"></div>
+                </div>
+
+                <div class="menu-section" id="new-section">
+                    <h3 class="section-title">NEW</h3>
+                    <div class="menu-items" id="new-items"></div>
+                </div>
+
+                <div class="menu-section" id="recommend-section">
+                    <h3 class="section-title">추천 <span class="section-subtitle">Recommend</span></h3>
+                    <div class="menu-items" id="recommend-items"></div>
+                </div>
+
+                <div class="menu-section" id="espresso-section">
+                    <h3 class="section-title">에스프레소 / 커피 <span class="section-subtitle">Espresso / Coffee</span> <span class="section-dot"></span></h3>
+                    <div class="menu-items" id="espresso-items"></div>
+                </div>
+
+                <div class="menu-section" id="decaf-section">
+                    <h3 class="section-title">디카페인 커피 <span class="section-subtitle">Decaf Coffee</span> <span class="section-dot"></span></h3>
+                    <div class="menu-items" id="decaf-items"></div>
+                </div>
+
+                <div class="menu-section" id="blonde-section">
+                    <h3 class="section-title">블론드 커피 <span class="section-subtitle">Blonde Coffee</span> <span class="section-dot"></span></h3>
+                    <div class="menu-items" id="blonde-items"></div>
+                </div>
+
+                <div class="menu-section" id="coldbrew-section">
+                    <h3 class="section-title">콜드 브루 <span class="section-subtitle">Cold Brew</span></h3>
+                    <div class="menu-items" id="coldbrew-items"></div>
+                </div>
+
+                <div class="menu-section" id="food-section">
+                    <h3 class="section-title">푸드 <span class="section-subtitle">Food</span></h3>
+                    <div class="menu-items" id="food-items"></div>
+                </div>
+
+                <div class="menu-section" id="merch-section">
+                    <h3 class="section-title">상품 <span class="section-subtitle">Merchandise</span></h3>
+                    <div class="menu-items" id="merch-items"></div>
+                </div>
+            </div>
+
+            <!-- 매장 정보 바 -->
+            <div class="store-info-bar">
+                <div class="store-info">
+                    <span class="store-name">익산동산DT (매장 이용)</span>
+                    <button class="store-selector">⌄</button>
+                </div>
+                <div class="cart-summary">
+                    <button class="cart-icon">🛒 <span class="cart-count">0</span></button>
+                </div>
+            </div>
+
+            <!-- 하단 네비게이션 -->
+            <nav class="bottom-nav">
+                <button class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span class="nav-label">Home</span>
+                </button>
+                <button class="nav-item">
+                    <span class="nav-icon">💳</span>
+                    <span class="nav-label">Pay</span>
+                </button>
+                <button class="nav-item active">
+                    <span class="nav-icon">☕</span>
+                    <span class="nav-label">Order</span>
+                </button>
+                <button class="nav-item">
+                    <span class="nav-icon">🛍️</span>
+                    <span class="nav-label">Shop</span>
+                </button>
+                <button class="nav-item">
+                    <span class="nav-icon">⋯</span>
+                    <span class="nav-label">Other</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- 상품 상세 화면 -->
+        <div id="product-detail" class="screen hidden">
+            <header class="detail-header">
+                <button class="back-btn" id="back-to-menu">←</button>
+                <h2 class="detail-title" id="product-name">아이스 플랫 화이트</h2>
+                <button class="share-btn">📤</button>
+            </header>
+
+            <div class="product-image-container">
+                <img id="product-image" class="product-image" src="" alt="상품 이미지">
+                <button class="ar-btn">📷</button>
+            </div>
+
+            <div class="product-info">
+                <h3 id="product-name-eng" class="product-name-eng">Iced Flat White</h3>
+                <p id="product-description" class="product-description">
+                    부드러운 리스트레토 샷과 완벽한 양의 우유를 더해, 카페 라떼보다 커피의 맛을 진하게 즐길 수 있는 에스프레소 음료입니다.
+                </p>
+                <div class="product-price" id="product-price">5,800원</div>
+            </div>
+
+            <div class="product-options">
+                <div class="temperature-options">
+                    <button class="temp-btn" data-temp="hot">HOT</button>
+                    <button class="temp-btn active" data-temp="iced">ICED</button>
+                </div>
+
+                <div class="bean-options">
+                    <h4>카라멜 풍미의 시그니처 에스프레소 원두</h4>
+                    <div class="bean-selector">
+                        <button class="bean-btn active" data-bean="signature">SIGNATURE</button>
+                        <button class="bean-btn" data-bean="blonde">BLONDE</button>
+                        <button class="bean-btn" data-bean="decaf">DECAF</button>
+                        <button class="bean-btn" data-bean="half-decaf">1/2 DEC</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <button class="like-btn">❤️</button>
+                <button class="order-now-btn" id="add-to-cart">장바구니에 추가</button>
+            </div>
+        </div>
+
+        <!-- 장바구니 확인 화면 -->
+        <div id="cart-confirm" class="screen hidden">
+            <header class="header">
+                <button class="back-btn" id="back-from-cart">←</button>
+                <h2>🛒 장바구니 확인</h2>
+            </header>
+
+            <div class="cart-items-container">
+                <h3>선택한 상품</h3>
+                <div id="cart-confirm-items"></div>
+                
+                <div class="cart-total-section">
+                    <div class="total-line">
+                        <span>총 결제 금액:</span>
+                        <span id="cart-confirm-total">0원</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-actions">
+                <button class="continue-shopping-btn" id="continue-shopping">
+                    🛍️ 계속 쇼핑하기
+                </button>
+                <button class="proceed-order-btn" id="proceed-order">
+                    💳 주문 진행하기
+                </button>
+            </div>
+        </div>
+
+        <!-- 결제 화면 -->
+        <div id="payment-screen" class="screen hidden">
+            <header class="header">
+                <h2>💳 결제</h2>
+                <button id="back-to-cart" class="back-btn">← 돌아가기</button>
+            </header>
+
+            <div class="payment-summary">
+                <h3>주문 내역</h3>
+                <div id="payment-items"></div>
+                <div class="total-line">
+                    <span>총 결제 금액:</span>
+                    <span id="payment-total">0원</span>
+                </div>
+            </div>
+
+            <div class="payment-methods">
+                <h3>결제 방법 선택</h3>
+                <div class="payment-options">
+                    <button class="payment-option" data-method="kakao">
+                        <span class="brand-badge kakao">₩</span>
+                        카카오페이
+                    </button>
+                    <button class="payment-option" data-method="naver">
+                        <span class="brand-badge naver">N</span>
+                        네이버페이
+                    </button>
+                    <button class="payment-option" data-method="toss">
+                        <span class="brand-badge toss">t</span>
+                        토스페이
+                    </button>
+                    <button class="payment-option" data-method="card">
+                        💳 신용카드
+                    </button>
+                    <button class="payment-option" data-method="cash">
+                        💰 현금
+                    </button>
+                </div>
+            </div>
+
+            <button id="process-payment" class="payment-btn">
+                결제 진행
+            </button>
+        </div>
+
+        <!-- 전화번호 입력 화면 -->
+        <div id="phone-input" class="screen hidden">
+            <header class="header">
+                <h2>📱 알림 설정</h2>
+            </header>
+
+            <div class="phone-input-container">
+                <div class="phone-info">
+                    <h3>☕ 주문 준비 완료 알림</h3>
+                    <p>상품이 준비되면 전화번호로 알림을 보내드립니다.</p>
+                </div>
+
+                <div class="phone-input-section">
+                    <label for="phone-number-input">전화번호</label>
+                    <input type="tel" id="phone-number-input" placeholder="010-1234-5678" maxlength="13">
+                    <p class="phone-hint">예시: 010-1234-5678</p>
+                </div>
+
+                <div class="notification-options">
+                    <h4>알림 방법</h4>
+                    <div class="notification-method">
+                        <input type="checkbox" id="kakao-notification" checked>
+                        <label for="kakao-notification">카카오톡 알림</label>
+                    </div>
+                    <div class="notification-method">
+                        <input type="checkbox" id="sms-notification">
+                        <label for="sms-notification">SMS 알림</label>
+                    </div>
+                </div>
+
+                <button id="set-notification-btn" class="notification-btn">
+                    알림 설정 완료
+                </button>
+            </div>
+        </div>
+
+        <!-- 영수증 화면 -->
+        <div id="receipt-screen" class="screen hidden">
+            <div class="receipt">
+                <div class="receipt-header">
+                    <h2>☕ 카페 주문</h2>
+                    <p class="receipt-date" id="receipt-date"></p>
+                    <p class="receipt-number">주문번호: <span id="order-number"></span></p>
+                </div>
+
+                <div class="receipt-items" id="receipt-items">
+                    <!-- 영수증 아이템들이 표시됩니다 -->
+                </div>
+
+                <div class="receipt-total">
+                    <span>총 결제 금액:</span>
+                    <span id="receipt-total">0원</span>
+                </div>
+
+                <div class="waiting-info">
+                    <h3>⏰ 대기 정보</h3>
+                    <p>대기 번호: <span id="waiting-number"></span></p>
+                    <p>예상 대기 시간: <span id="estimated-time">10-15분</span></p>
+                </div>
+
+                <div class="pickup-info">
+                    <h3>📍 픽업 안내</h3>
+                    <p>대기 번호를 확인하고 카운터에서 상품을 받아가세요.</p>
+                    <div class="pickup-number">
+                        <span class="pickup-label">픽업 번호</span>
+                        <span class="pickup-value" id="pickup-number-display"></span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    <p>감사합니다! 🎉</p>
+                    <button id="rate-service" class="rate-btn">
+                        ⭐ 서비스 평가하기
+                    </button>
+                    <button id="new-order" class="new-order-btn">
+                        새 주문하기
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 별점 평가 화면 -->
+        <div id="rating-screen" class="screen hidden">
+            <header class="header">
+                <h2>⭐ 서비스 평가</h2>
+                <button id="close-rating" class="close-btn">×</button>
+            </header>
+
+            <div class="rating-container">
+                <div class="rating-question">
+                    <h3>오늘 서비스는 어떠셨나요?</h3>
+                    <p>고객님의 소중한 의견을 들려주세요.</p>
+                </div>
+
+                <div class="star-rating">
+                    <div class="stars">
+                        <span class="star" data-rating="1">☆</span>
+                        <span class="star" data-rating="2">☆</span>
+                        <span class="star" data-rating="3">☆</span>
+                        <span class="star" data-rating="4">☆</span>
+                        <span class="star" data-rating="5">☆</span>
+                    </div>
+                    <p class="rating-text" id="rating-text">별점을 선택해주세요</p>
+                </div>
+
+                <div class="rating-categories">
+                    <h4>세부 평가</h4>
+                    <div class="rating-category">
+                        <label>음료 맛</label>
+                        <div class="category-stars">
+                            <span class="category-star" data-category="taste" data-rating="1">☆</span>
+                            <span class="category-star" data-category="taste" data-rating="2">☆</span>
+                            <span class="category-star" data-category="taste" data-rating="3">☆</span>
+                            <span class="category-star" data-category="taste" data-rating="4">☆</span>
+                            <span class="category-star" data-category="taste" data-rating="5">☆</span>
+                        </div>
+                    </div>
+                    <div class="rating-category">
+                        <label>서비스 속도</label>
+                        <div class="category-stars">
+                            <span class="category-star" data-category="speed" data-rating="1">☆</span>
+                            <span class="category-star" data-category="speed" data-rating="2">☆</span>
+                            <span class="category-star" data-category="speed" data-rating="3">☆</span>
+                            <span class="category-star" data-category="speed" data-rating="4">☆</span>
+                            <span class="category-star" data-category="speed" data-rating="5">☆</span>
+                        </div>
+                    </div>
+                    <div class="rating-category">
+                        <label>매장 분위기</label>
+                        <div class="category-stars">
+                            <span class="category-star" data-category="atmosphere" data-rating="1">☆</span>
+                            <span class="category-star" data-category="atmosphere" data-rating="2">☆</span>
+                            <span class="category-star" data-category="atmosphere" data-rating="3">☆</span>
+                            <span class="category-star" data-category="atmosphere" data-rating="4">☆</span>
+                            <span class="category-star" data-category="atmosphere" data-rating="5">☆</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="feedback-section">
+                    <h4>추가 의견</h4>
+                    <textarea id="feedback-text" placeholder="서비스 개선을 위한 의견을 자유롭게 작성해주세요..."></textarea>
+                </div>
+
+                <button id="submit-rating" class="submit-rating-btn">
+                    평가 제출하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 앱 준비 상태 플래그 (폴백 억제용)
+        window.__APP_READY__ = false;
+    </script>
+    <script src="app.js?v=v2"></script>
+    
+    <!-- 폴백 콘텐츠 -->
+    <script>
+        // JavaScript가 늦게 로드되거나 실패했을 때를 위한 폴백 (앱 준비 시 미실행)
+        setTimeout(() => {
+            if (window.__APP_READY__) return; // 앱이 준비되면 폴백 실행 안 함
+            const loading = document.getElementById('loading');
+            const mainOrder = document.getElementById('main-order');
+            
+            if (loading && mainOrder) {
+                console.log('폴백: 기본 화면 표시');
+                loading.classList.add('hidden');
+                mainOrder.classList.remove('hidden');
+                
+                // 간단한 메뉴 표시
+                const espressoItems = document.getElementById('espresso-items');
+                if (espressoItems) {
+                    espressoItems.innerHTML = `
+                        <div class="menu-item">
+                            <div class="menu-image">
+                                <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=120&h=120&fit=crop" alt="아메리카노">
+                            </div>
+                            <div class="menu-info">
+                                <div class="menu-name">아메리카노</div>
+                                <div class="menu-name-eng">Americano</div>
+                                <div class="menu-price">4,500원</div>
+                            </div>
+                        </div>
+                        <div class="menu-item">
+                            <div class="menu-image">
+                                <img src="https://images.unsplash.com/photo-1561043433-9265f73e685f?w=120&h=120&fit=crop" alt="카페라떼">
+                            </div>
+                            <div class="menu-info">
+                                <div class="menu-name">카페라떼</div>
+                                <div class="menu-name-eng">Cafe Latte</div>
+                                <div class="menu-price">5,000원</div>
+                            </div>
+                        </div>
+                        <p style="text-align: center; color: #666; padding: 20px;">
+                            JavaScript가 로드되지 않았습니다. 페이지를 새로고침 해주세요.
+                        </p>
+                    `;
+                }
+            }
+        }, 3000); // 3초 후 폴백 실행
+    </script>
+</body>
+</html>

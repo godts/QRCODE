@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>☕ 카페 주문 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .menu-section {
+            padding: 20px;
+        }
+
+        .menu-category {
+            margin-bottom: 30px;
+        }
+
+        .category-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4CAF50;
+        }
+
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .menu-info {
+            flex: 1;
+        }
+
+        .menu-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .menu-description {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .menu-price {
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .menu-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #4CAF50;
+            color: white;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .quantity-btn:hover {
+            background: #45a049;
+        }
+
+        .quantity-display {
+            font-weight: bold;
+            color: #333;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .order-summary {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 20px;
+            border-top: 2px solid #4CAF50;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        }
+
+        .order-items {
+            margin-bottom: 15px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 18px;
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        .order-btn {
+            width: 100%;
+            padding: 15px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .order-btn:hover {
+            background: #45a049;
+        }
+
+        .order-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .main-content {
+            padding-bottom: 200px; /* 주문 요약을 위한 공간 */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☕ 카페 주문</h1>
+            <p>테이블 번호: 1</p>
+        </div>
+
+        <div class="main-content">
+            <div class="menu-section">
+                <div class="menu-category">
+                    <div class="category-title">☕ 커피</div>
+                    <div class="menu-item">
+                        <div class="menu-info">
+                            <div class="menu-name">아메리카노</div>
+                            <div class="menu-description">깔끔한 에스프레소</div>
+                            <div class="menu-price">4,500원</div>
+                        </div>
+                        <div class="menu-controls">
+                            <button class="quantity-btn" onclick="updateQuantity('americano', -1)">-</button>
+                            <span class="quantity-display" id="americano-qty">0</span>
+                            <button class="quantity-btn" onclick="updateQuantity('americano', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-info">
+                            <div class="menu-name">카페라떼</div>
+                            <div class="menu-description">부드러운 우유와 에스프레소</div>
+                            <div class="menu-price">5,000원</div>
+                        </div>
+                        <div class="menu-controls">
+                            <button class="quantity-btn" onclick="updateQuantity('latte', -1)">-</button>
+                            <span class="quantity-display" id="latte-qty">0</span>
+                            <button class="quantity-btn" onclick="updateQuantity('latte', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-info">
+                            <div class="menu-name">카푸치노</div>
+                            <div class="menu-description">에스프레소와 우유 거품</div>
+                            <div class="menu-price">5,000원</div>
+                        </div>
+                        <div class="menu-controls">
+                            <button class="quantity-btn" onclick="updateQuantity('cappuccino', -1)">-</button>
+                            <span class="quantity-display" id="cappuccino-qty">0</span>
+                            <button class="quantity-btn" onclick="updateQuantity('cappuccino', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-category">
+                    <div class="category-title">🍰 디저트</div>
+                    <div class="menu-item">
+                        <div class="menu-info">
+                            <div class="menu-name">티라미수</div>
+                            <div class="menu-description">이탈리안 디저트</div>
+                            <div class="menu-price">6,500원</div>
+                        </div>
+                        <div class="menu-controls">
+                            <button class="quantity-btn" onclick="updateQuantity('tiramisu', -1)">-</button>
+                            <span class="quantity-display" id="tiramisu-qty">0</span>
+                            <button class="quantity-btn" onclick="updateQuantity('tiramisu', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-info">
+                            <div class="menu-name">치즈케이크</div>
+                            <div class="menu-description">부드러운 뉴욕 치즈케이크</div>
+                            <div class="menu-price">6,000원</div>
+                        </div>
+                        <div class="menu-controls">
+                            <button class="quantity-btn" onclick="updateQuantity('cheesecake', -1)">-</button>
+                            <span class="quantity-display" id="cheesecake-qty">0</span>
+                            <button class="quantity-btn" onclick="updateQuantity('cheesecake', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="order-summary">
+            <div class="order-items" id="order-items">
+                <p style="text-align: center; color: #666;">주문할 상품을 선택해주세요</p>
+            </div>
+            <div class="order-total">
+                <span>총 금액:</span>
+                <span id="total-amount">0원</span>
+            </div>
+            <button class="order-btn" id="order-btn" disabled onclick="processOrder()">
+                주문하기
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 주문 데이터
+        const order = {};
+        const menuItems = {
+            americano: { name: '아메리카노', price: 4500 },
+            latte: { name: '카페라떼', price: 5000 },
+            cappuccino: { name: '카푸치노', price: 5000 },
+            tiramisu: { name: '티라미수', price: 6500 },
+            cheesecake: { name: '치즈케이크', price: 6000 }
+        };
+
+        function updateQuantity(itemId, change) {
+            if (!order[itemId]) {
+                order[itemId] = 0;
+            }
+            
+            order[itemId] += change;
+            if (order[itemId] < 0) order[itemId] = 0;
+            
+            // 수량 표시 업데이트
+            const qtyElement = document.getElementById(itemId + '-qty');
+            if (qtyElement) {
+                qtyElement.textContent = order[itemId];
+            }
+            
+            updateOrderSummary();
+        }
+
+        function updateOrderSummary() {
+            const orderItems = document.getElementById('order-items');
+            const totalAmount = document.getElementById('total-amount');
+            const orderBtn = document.getElementById('order-btn');
+            
+            // 주문 아이템 필터링 (수량이 0보다 큰 것만)
+            const activeItems = Object.entries(order).filter(([id, qty]) => qty > 0);
+            
+            if (activeItems.length === 0) {
+                orderItems.innerHTML = '<p style="text-align: center; color: #666;">주문할 상품을 선택해주세요</p>';
+                totalAmount.textContent = '0원';
+                orderBtn.disabled = true;
+                return;
+            }
+            
+            // 주문 아이템 HTML 생성
+            const itemsHTML = activeItems.map(([id, qty]) => {
+                const item = menuItems[id];
+                return `
+                    <div class="order-item">
+                        <span>${item.name} x${qty}</span>
+                        <span>${(item.price * qty).toLocaleString()}원</span>
+                    </div>
+                `;
+            }).join('');
+            
+            orderItems.innerHTML = itemsHTML;
+            
+            // 총 금액 계산
+            const total = activeItems.reduce((sum, [id, qty]) => {
+                return sum + (menuItems[id].price * qty);
+            }, 0);
+            
+            totalAmount.textContent = `${total.toLocaleString()}원`;
+            orderBtn.disabled = false;
+        }
+
+        function processOrder() {
+            const activeItems = Object.entries(order).filter(([id, qty]) => qty > 0);
+            const total = activeItems.reduce((sum, [id, qty]) => {
+                return sum + (menuItems[id].price * qty);
+            }, 0);
+            
+            const orderDetails = activeItems.map(([id, qty]) => {
+                const item = menuItems[id];
+                return `${item.name} x${qty}`;
+            }).join(', ');
+            
+            alert(`주문이 완료되었습니다!\n\n주문 내역: ${orderDetails}\n총 금액: ${total.toLocaleString()}원\n\n주문번호: ${Date.now()}\n대기번호: ${Math.floor(Math.random() * 50) + 1}`);
+            
+            // 주문 초기화
+            Object.keys(order).forEach(key => {
+                order[key] = 0;
+                const qtyElement = document.getElementById(key + '-qty');
+                if (qtyElement) {
+                    qtyElement.textContent = '0';
+                }
+            });
+            
+            updateOrderSummary();
+        }
+
+        console.log('간단한 주문 앱 로드 완료');
+    </script>
+</body>
+</html>
+

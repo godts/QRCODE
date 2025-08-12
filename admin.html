@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>매장 관리 시스템</title>
+    <meta name="description" content="카페 주문 관리 시스템">
+    <link rel="stylesheet" href="admin-styles.css">
+</head>
+<body>
+    <div id="admin-app">
+        <header class="admin-header">
+            <h1>🏪 매장 관리 시스템</h1>
+            <div class="header-controls">
+                <button id="refresh-btn" class="refresh-btn">🔄 새로고침</button>
+                <button id="clear-btn" class="clear-btn">🗑️ 초기화</button>
+            </div>
+        </header>
+
+        <div class="admin-container">
+            <!-- 실시간 주문 현황 -->
+            <section class="order-status">
+                <h2>📊 실시간 현황</h2>
+                <div class="status-cards">
+                    <div class="status-card">
+                        <div class="status-number" id="total-orders">0</div>
+                        <div class="status-label">총 주문</div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-number" id="pending-orders">0</div>
+                        <div class="status-label">대기 중</div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-number" id="completed-orders">0</div>
+                        <div class="status-label">완료</div>
+                    </div>
+                    <div class="status-card">
+                        <div class="status-number" id="total-revenue">0원</div>
+                        <div class="status-label">총 매출</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 대기 순서 -->
+            <section class="waiting-queue">
+                <h2>⏰ 대기 순서</h2>
+                <div class="queue-container">
+                    <div class="queue-header">
+                        <span>번호</span>
+                        <span>테이블</span>
+                        <span>주문내역</span>
+                        <span>대기시간</span>
+                        <span>상태</span>
+                        <span>액션</span>
+                    </div>
+                    <div id="queue-list" class="queue-list">
+                        <!-- 대기 순서가 동적으로 로드됩니다 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 주문 상세 내역 -->
+            <section class="order-details">
+                <h2>📋 주문 상세 내역</h2>
+                <div id="order-list" class="order-list">
+                    <!-- 주문 내역이 동적으로 로드됩니다 -->
+                </div>
+            </section>
+
+            <!-- 알림 관리 -->
+            <section class="notification-management">
+                <h2>📱 알림 관리</h2>
+                <div class="notification-controls">
+                    <button id="send-notification" class="notification-btn">
+                        📤 준비완료 알림 보내기
+                    </button>
+                    <select id="notification-order" class="notification-select">
+                        <option value="">알림을 보낼 주문 선택</option>
+                    </select>
+                </div>
+                <div id="notification-list" class="notification-list">
+                    <!-- 알림 내역이 표시됩니다 -->
+                </div>
+            </section>
+        </div>
+
+        <!-- 주문 완료 모달 -->
+        <div id="completion-modal" class="modal hidden">
+            <div class="modal-content">
+                <h3>✅ 주문 완료</h3>
+                <p>주문번호: <span id="modal-order-number"></span></p>
+                <p>대기번호: <span id="modal-waiting-number"></span></p>
+                <p>테이블: <span id="modal-table-number"></span></p>
+                <div class="modal-actions">
+                    <button id="complete-order" class="complete-btn">완료 처리</button>
+                    <button id="cancel-completion" class="cancel-btn">취소</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
+
